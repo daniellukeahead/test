@@ -1,0 +1,46 @@
+name: Daily Morning Message
+
+# GitHub Actions cron runs in UTC and can't follow DST, so we fire at both
+# 7 AM MDT (13:00 UTC, summer) and 7 AM MST (14:00 UTC, winter). The script
+# guards on the real America/Edmonton local time and exits unless it's 7 AM,
+# so exactly one run per day actually sends.
+on:
+  schedule:
+    - cron: "0 13 * * *"   # 07:00 MDT
+    - cron: "0 14 * * *"   # 07:00 MST
+  workflow_dispatch:        # lets you trigger a manual test run
+    inputs:
+      force:
+        description: "Send regardless of the 7 AM guard"
+        type: boolean
+        default: true
+      dry_run:
+        description: "Print the message instead of texting"
+        type: boolean
+        default: false
+
+jobs:
+  morning-message:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Send morning message
+        env:
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
+          GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          SMS_TO: ${{ secrets.SMS_TO }}
+          # Manual runs default to force=true; scheduled runs leave these unset.
+          FORCE: ${{ github.event_name == 'workflow_dispatch' && inputs.force && '1' || '' }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '1' || '' }}
+        run: python -m morning_message.main
