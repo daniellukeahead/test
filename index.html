@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stride — personal fitness tracker</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23F4A261'/%3E%3Ctext x='16' y='23' font-size='20' font-weight='bold' font-family='Georgia' text-anchor='middle' fill='%232F3E46'%3ES%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- ============ ONBOARDING ============ -->
+<section id="onboarding" class="onboarding hidden" aria-label="Set up your goals">
+  <div class="onboarding-inner">
+    <div class="onboarding-copy">
+      <p class="eyebrow">Welcome to Stride</p>
+      <h1>Let's shape this<br>around <em>you</em>.</h1>
+      <p class="lede">Stride rebuilds its dashboard around what you care about.
+      Tell it your goals once — every screen, chart and coaching tip adapts from there.</p>
+      <ul class="onboarding-points">
+        <li>Gym sessions, calories, steps, water &amp; sleep in one place</li>
+        <li>Your priority goal gets front-row placement</li>
+        <li>A coach chatbox that knows your numbers</li>
+      </ul>
+    </div>
+    <form id="onboarding-form" class="onboarding-form">
+      <label class="field">
+        <span>What should we call you?</span>
+        <input type="text" id="ob-name" placeholder="e.g. Daniel" maxlength="24" required>
+      </label>
+
+      <fieldset class="field">
+        <legend>What's your main focus right now?</legend>
+        <div class="focus-grid" id="ob-focus">
+          <label><input type="radio" name="focus" value="lose" checked><span>Lose weight</span></label>
+          <label><input type="radio" name="focus" value="muscle"><span>Build muscle</span></label>
+          <label><input type="radio" name="focus" value="sleep"><span>Sleep better</span></label>
+          <label><input type="radio" name="focus" value="balance"><span>Stay balanced</span></label>
+        </div>
+      </fieldset>
+
+      <div class="goal-inputs">
+        <label class="field small"><span>Daily calories (kcal)</span>
+          <input type="number" id="ob-calories" value="2200" min="800" max="6000" step="50"></label>
+        <label class="field small"><span>Daily steps</span>
+          <input type="number" id="ob-steps" value="9000" min="1000" max="50000" step="500"></label>
+        <label class="field small"><span>Water (glasses/day)</span>
+          <input type="number" id="ob-water" value="8" min="1" max="20"></label>
+        <label class="field small"><span>Sleep (hours/night)</span>
+          <input type="number" id="ob-sleep" value="8" min="4" max="12" step="0.5"></label>
+        <label class="field small"><span>Gym sessions / week</span>
+          <input type="number" id="ob-gym" value="4" min="1" max="14"></label>
+      </div>
+
+      <button type="submit" class="btn btn-solid btn-big">Build my dashboard →</button>
+      <p class="fineprint">Everything is stored locally in your browser. A sample week is
+      pre-filled so your charts have context — clear it any time from Settings.</p>
+    </form>
+  </div>
+</section>
+
+<!-- ============ APP ============ -->
+<div id="app" class="hidden">
+
+  <header class="topbar">
+    <div class="wordmark">Stride<span class="dot">.</span></div>
+    <div class="topbar-right">
+      <span id="today-label" class="today-label"></span>
+      <button id="btn-settings" class="btn btn-ghost btn-sm">Settings</button>
+    </div>
+  </header>
+
+  <!-- Hero: copy + actions left, visual assets right -->
+  <section class="hero">
+    <div class="hero-left">
+      <p class="eyebrow" id="hero-eyebrow">Your plan</p>
+      <h1 id="hero-heading">Good day.</h1>
+      <p class="lede" id="hero-sub"></p>
+      <div class="hero-actions">
+        <button class="btn btn-solid" id="btn-log-workout">Log a workout</button>
+        <button class="btn btn-outline" id="btn-quick-water">+1 glass of water</button>
+        <button class="btn btn-ghost" id="btn-ask-coach">Ask the coach ↓</button>
+      </div>
+      <div class="hero-note" id="hero-note"></div>
+    </div>
+    <div class="hero-right" id="rings" aria-label="Today's progress"></div>
+  </section>
+
+  <!-- Trackers -->
+  <section class="trackers-head">
+    <h2>Today's trackers</h2>
+    <p id="trackers-sub" class="muted"></p>
+  </section>
+  <section class="trackers" id="trackers"></section>
+
+  <!-- Coach -->
+  <section class="coach" id="coach">
+    <div class="coach-left">
+      <p class="eyebrow">AI coach</p>
+      <h2>Ask about your<br>own numbers.</h2>
+      <p class="muted">The coach reads your logs and goals. Ask a question — or just tell
+      it what you did and it will log it for you.</p>
+      <div class="suggestions" id="coach-suggestions"></div>
+    </div>
+    <div class="coach-right">
+      <div class="chat-window" id="chat-window"></div>
+      <form class="chat-form" id="chat-form">
+        <input type="text" id="chat-input" placeholder="e.g. “How many calories do I have left?”" autocomplete="off">
+        <button type="submit" class="btn btn-solid">Send</button>
+      </form>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span>Stride — your data never leaves this browser.</span>
+    <button class="btn btn-ghost btn-sm" id="btn-clear">Clear all data</button>
+  </footer>
+</div>
+
+<!-- ============ SETTINGS DIALOG ============ -->
+<dialog id="settings-dialog">
+  <form id="settings-form" method="dialog">
+    <h3>Your goals</h3>
+    <fieldset class="field">
+      <legend>Main focus</legend>
+      <div class="focus-grid" id="set-focus">
+        <label><input type="radio" name="focus" value="lose"><span>Lose weight</span></label>
+        <label><input type="radio" name="focus" value="muscle"><span>Build muscle</span></label>
+        <label><input type="radio" name="focus" value="sleep"><span>Sleep better</span></label>
+        <label><input type="radio" name="focus" value="balance"><span>Stay balanced</span></label>
+      </div>
+    </fieldset>
+    <div class="goal-inputs">
+      <label class="field small"><span>Calories (kcal/day)</span><input type="number" id="set-calories" min="800" max="6000" step="50"></label>
+      <label class="field small"><span>Steps / day</span><input type="number" id="set-steps" min="1000" max="50000" step="500"></label>
+      <label class="field small"><span>Water (glasses/day)</span><input type="number" id="set-water" min="1" max="20"></label>
+      <label class="field small"><span>Sleep (hours)</span><input type="number" id="set-sleep" min="4" max="12" step="0.5"></label>
+      <label class="field small"><span>Gym / week</span><input type="number" id="set-gym" min="1" max="14"></label>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-ghost" id="settings-cancel">Cancel</button>
+      <button type="submit" class="btn btn-solid">Save goals</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ============ WORKOUT DIALOG ============ -->
+<dialog id="workout-dialog">
+  <form id="workout-form" method="dialog">
+    <h3>Log a workout</h3>
+    <label class="field"><span>Type</span>
+      <select id="wk-type">
+        <option>Strength</option><option>Cardio</option><option>HIIT</option>
+        <option>Yoga / mobility</option><option>Sport</option><option>Other</option>
+      </select></label>
+    <label class="field"><span>Duration (minutes)</span>
+      <input type="number" id="wk-minutes" value="45" min="5" max="300" step="5"></label>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-ghost" id="workout-cancel">Cancel</button>
+      <button type="submit" class="btn btn-solid">Save workout</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="chart-tooltip" class="chart-tooltip hidden" role="status"></div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
